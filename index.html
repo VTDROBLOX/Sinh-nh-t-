@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đếm Ngược Sinh Nhật</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Hiệu ứng hoa văn nền */
+        .background-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            background-image: 
+                repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255,255,255,.1) 35px, rgba(255,255,255,.1) 70px);
+        }
+
+        /* Bong bóng bay */
+        .balloon {
+            position: absolute;
+            width: 50px;
+            height: 60px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.7;
+        }
+
+        .balloon:nth-child(1) { background: #ff6b9d; left: 10%; animation-delay: 0s; }
+        .balloon:nth-child(2) { background: #ffd93d; left: 25%; animation-delay: 1s; }
+        .balloon:nth-child(3) { background: #6bcf7f; left: 40%; animation-delay: 2s; }
+        .balloon:nth-child(4) { background: #4d9de0; left: 60%; animation-delay: 1.5s; }
+        .balloon:nth-child(5) { background: #e15554; left: 80%; animation-delay: 0.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); }
+            50% { transform: translateY(-20vh) rotate(180deg); }
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 60px 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+            animation: slideIn 1s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .birthday-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 48px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #764ba2;
+            font-size: 24px;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 40px 0;
+        }
+
+        .time-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            min-width: 120px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .time-box:hover {
+            transform: scale(1.1);
+        }
+
+        .time-number {
+            font-size: 48px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .time-label {
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.9;
+        }
+
+        .date-display {
+            background: linear-gradient(135deg, #ffd93d 0%, #ff6b9d 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.3);
+        }
+
+        .message {
+            margin-top: 30px;
+            font-size: 18px;
+            color: #555;
+            font-style: italic;
+        }
+
+        /* Hiệu ứng pháo hoa khi đến ngày sinh nhật */
+        .firework {
+            position: fixed;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: explode 1s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--x), var(--y));
+                opacity: 0;
+            }
+        }
+
+        .birthday-message {
+            display: none;
+            font-size: 36px;
+            color: #ff6b9d;
+            font-weight: bold;
+            margin: 20px 0;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 36px; }
+            .subtitle { font-size: 18px; }
+            .time-box { min-width: 80px; padding: 20px 10px; }
+            .time-number { font-size: 36px; }
+            .time-label { font-size: 12px; }
+            .container { padding: 40px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-pattern"></div>
+    
+    <!-- Bong bóng bay -->
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+
+    <div class="container">
+        <div class="birthday-icon">🎂</div>
+        <h1>Đếm Ngược Sinh Nhật</h1>
+        <p class="subtitle">Còn bao lâu nữa đến ngày đặc biệt?</p>
+        
+        <div class="countdown" id="countdown">
+            <div class="time-box">
+                <span class="time-number" id="days">00</span>
+                <span class="time-label">Ngày</span>
+            </div>
+            <div class="time-box">
+                <span class="time-number" id="hours">00</span>
+                <span class="time-label">Giờ</span>
+            </div>
+            <div class="time-box">
+                <span class="time-number" id="minutes">00</span>
+                <span class="time-label">Phút</span>
+            </div>
+            <div class="time-box">
+                <span class="time-number" id="seconds">00</span>
+                <span class="time-label">Giây</span>
+            </div>
+        </div>
+
+        <div class="date-display">
+            📅 26 Tháng 2, 2026
+        </div>
+
+        <p class="message" id="message">Hãy chuẩn bị tinh thần cho một ngày thật tuyệt vời! 🎉</p>
+        
+        <div class="birthday-message" id="birthdayMessage">
+            🎊 CHÚC MỪNG SINH NHẬT! 🎊
+        </div>
+    </div>
+
+    <script>
+        let fireworksInterval = null;
+        let showingBirthdayMessage = false;
+
+        // Hàm tính ngày sinh nhật tiếp theo
+        function getNextBirthday() {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            
+            // Thử ngày sinh nhật năm nay
+            let birthday = new Date(currentYear, 1, 26, 0, 0, 0); // Tháng 1 = tháng 2 (index từ 0)
+            
+            // Nếu ngày sinh nhật năm nay đã qua, lấy năm sau
+            if (now > birthday) {
+                birthday = new Date(currentYear + 1, 1, 26, 0, 0, 0);
+            }
+            
+            return birthday.getTime();
+        }
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const birthdayDate = getNextBirthday();
+            const distance = birthdayDate - now;
+
+            // Tính toán thời gian
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Cập nhật năm hiển thị
+            const nextBirthdayYear = new Date(birthdayDate).getFullYear();
+            document.querySelector('.date-display').innerHTML = `📅 26 Tháng 2, ${nextBirthdayYear}`;
+
+            // Kiểm tra nếu đang trong ngày sinh nhật (trong vòng 24 giờ)
+            const isWithinBirthdayDay = days === 0 && hours >= 0;
+
+            if (isWithinBirthdayDay && !showingBirthdayMessage) {
+                // Hiển thị thông báo sinh nhật
+                document.getElementById('countdown').style.display = 'none';
+                document.getElementById('message').style.display = 'none';
+                document.getElementById('birthdayMessage').style.display = 'block';
+                showingBirthdayMessage = true;
+                
+                // Bắt đầu pháo hoa
+                if (!fireworksInterval) {
+                    createFireworks();
+                }
+            } else if (!isWithinBirthdayDay && showingBirthdayMessage) {
+                // Reset về chế độ đếm ngược khi qua ngày sinh nhật
+                document.getElementById('countdown').style.display = 'flex';
+                document.getElementById('message').style.display = 'block';
+                document.getElementById('birthdayMessage').style.display = 'none';
+                showingBirthdayMessage = false;
+                
+                // Dừng pháo hoa
+                if (fireworksInterval) {
+                    clearInterval(fireworksInterval);
+                    fireworksInterval = null;
+                }
+            }
+
+            // Cập nhật hiển thị đếm ngược
+            if (!showingBirthdayMessage) {
+                document.getElementById('days').textContent = String(days).padStart(2, '0');
+                document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+
+                // Cập nhật thông điệp
+                if (days === 0) {
+                    document.getElementById('message').textContent = '🎉 Hôm nay là sinh nhật bạn! 🎉';
+                } else if (days === 1) {
+                    document.getElementById('message').textContent = '🎈 Chỉ còn 1 ngày nữa thôi! 🎈';
+                } else if (days <= 7) {
+                    document.getElementById('message').textContent = '🌟 Sắp đến rồi! Hãy chuẩn bị nhé! 🌟';
+                } else {
+                    document.getElementById('message').textContent = 'Hãy chuẩn bị tinh thần cho một ngày thật tuyệt vời! 🎉';
+                }
+            }
+        }
+
+        // Tạo hiệu ứng pháo hoa
+        function createFireworks() {
+            fireworksInterval = setInterval(() => {
+                for (let i = 0; i < 30; i++) {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.style.left = Math.random() * window.innerWidth + 'px';
+                    firework.style.top = Math.random() * window.innerHeight + 'px';
+                    firework.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                    firework.style.setProperty('--x', (Math.random() - 0.5) * 200 + 'px');
+                    firework.style.setProperty('--y', (Math.random() - 0.5) * 200 + 'px');
+                    document.body.appendChild(firework);
+                    
+                    setTimeout(() => firework.remove(), 1000);
+                }
+            }, 1000);
+        }
+
+        // Cập nhật mỗi giây
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+</html>
